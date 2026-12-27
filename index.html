@@ -1,382 +1,373 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en-AU">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mr Patton's 4Pics1Word</title>
   <style>
-    /* Use background.jpg as the page background */
+    * { box-sizing: border-box; }
     body {
-      text-align: center;
-      font-family: Arial, sans-serif;
-      background-image: url('background.jpg');
-      background-size: cover;
-      background-repeat: no-repeat;
-      background-position: center bottom;
       margin: 0;
-      padding: 0;
-    }
-    h1 {
-      margin-top: 20px;
-      color: #333;
-    }
-    img {
-      width: 150px;
-      height: 150px;
-      margin: 5px;
-      border-radius: 10px;
-    }
-    .letter-box {
-      display: inline-block;
-      width: 50px;
-      height: 50px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: #a5ddff url('background.jpg') center bottom / cover no-repeat;
+      font: 1rem/1.4 Arial, sans-serif;
+      color: #183650;
       text-align: center;
-      font-size: 24px;
-      border: 2px solid #333;
-      margin: 5px;
-      background-color: white;
-      position: relative;
     }
-    .feedback {
-      width: 20px;
-      height: 20px;
-      position: absolute;
-      top: -10px;
-      left: 50%;
-      transform: translateX(-50%);
+    main { width: min(100% - 20px, 700px); margin: auto; padding: 14px 0 32px; }
+    h1 { font-size: clamp(1.4rem, 5vw, 2.1rem); margin: 0 0 10px; }
+    .card, nav, #notice {
+      background: white;
+      border-radius: 18px;
+      padding: clamp(10px, 3vw, 20px);
+      box-shadow: 0 5px 16px #133b561a;
     }
-    .container {
-      background-color: white;
-      padding: 20px;
-      margin: 10px auto;
-      border-radius: 15px;
-      box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
-      display: inline-block;
-    }
-    /* Progress and Level Grid */
-    .progress-container {
-      font-size: 20px;
-      margin: 10px auto;
-      max-width: 400px;
-      background-color: rgba(255, 255, 255, 0.9);
-      padding: 10px;
-      border-radius: 10px;
-    }
-    .level-grid {
+    #notice:empty { display: none; }
+    #retry { margin-top: 10px; }
+    #image-container, #letter-tray, #level-grid { display: grid; gap: 8px; }
+    #image-container { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .clue {
+      overflow-wrap: anywhere;
+      aspect-ratio: 1;
+      overflow: hidden;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 5px;
-      margin: 10px auto 20px;
-      max-width: 400px;
-      background-color: rgba(255, 255, 255, 0.9);
-      padding: 10px;
-      border-radius: 10px;
-    }
-    .level-button {
-      padding: 10px;
-      font-size: 16px;
-      border: 1px solid #ccc;
-      border-radius: 5px;
-      cursor: pointer;
-      background-color: #eee;
-    }
-    .level-button.completed {
-      background-color: #4CAF50;
-      color: white;
+      place-items: center;
+      border-radius: 12px;
+      background: #edf3f6;
+      color: #6e2a16;
       font-weight: bold;
     }
-    /* Letter Tray with semitransparent background */
-    .letter-tray {
-      margin-top: 20px;
-      display: grid;
-      gap: 5px;
+    img { width: 100%; height: 100%; object-fit: contain; min-height: 0; }
+    .round, .actions, #letter-inputs {
+      display: flex;
       justify-content: center;
-      background-color: rgba(255, 255, 255, 0.8);
-      padding: 10px;
-      border-radius: 10px;
-      /* grid-template-columns is set dynamically in JS */
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
     }
-    .tray-letter {
-      display: inline-block;
-      padding: 10px;
-      font-size: 24px;
-      border: 2px solid #333;
-      border-radius: 5px;
-      background-color: #fff;
-      cursor: pointer;
-      text-align: center;
-      user-select: none;
-      transition: background-color 0.2s, color 0.2s;
-    }
-    /* Style for used (disabled) letter tiles */
-    .tray-letter.used {
-      background-color: #ccc;
-      color: #666;
-      cursor: default;
-      opacity: 0.85;
-    }
+    .round { margin: 12px 0 6px; font-size: 1.1rem; font-weight: bold; }
+    #badge { background: #d9f5d8; color: #17562f; padding: 2px 10px; border-radius: 12px; }
+    .letter-box[data-space] { background: #e9f4fc; }
+    #letter-inputs { margin: 8px 0 16px; gap: 4px; }
+    input, button { font: inherit; border-radius: 10px; color: inherit; }
     button {
-      padding: 10px 20px;
-      font-size: 18px;
-      margin: 10px 5px 0 5px;
-      border: none;
-      border-radius: 10px;
-      cursor: pointer;
-      background-color: #4CAF50;
+      border: 2px solid transparent;
+      background: #18704a;
       color: white;
+      min-height: 44px;
+      padding: 7px 12px;
+      font-weight: bold;
+      cursor: pointer;
+      touch-action: manipulation;
     }
-    button:hover {
-      background-color: #e6b332;
+    button:hover:not(:disabled) { filter: brightness(.91); }
+    :focus-visible { outline: 3px solid #662486; outline-offset: 2px; }
+    .letter-box, .tray-letter {
+      border: 2px solid #446980;
+      background: white;
+      color: #173750;
+      text-align: center;
+      font-size: 1.45rem;
+      font-weight: bold;
+      padding: 0;
+      text-transform: uppercase;
     }
-    .badge-container {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      display: none;
+    .letter-box { width: clamp(38px, 10vw, 52px); height: 48px; }
+    .feedback { display: block; height: 22px; font-weight: bold; }
+    .right { color: #14603e; }
+    .wrong { color: #9e291d; }
+    #letter-tray {
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      background: #e6f1f8;
+      padding: 10px;
+      border-radius: 14px;
+      max-width: 556px;
+      margin: 0 auto 14px;
     }
-    /* (Optional) Hide any unused navigation buttons */
-    button.nav {
-      display: none;
+    .tray-letter { min-height: 48px; }
+    .tray-letter:disabled { background: #d7dfe4; color: #4b5961; border-color: transparent; cursor: default; }
+    #reset { background: #315c7f; }
+    nav { margin-top: 12px; }
+    #progress { margin: 0 0 12px; font-weight: bold; }
+    #level-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .level-button { background: #edf3f7; color: #193349; padding: 2px; }
+    .completed { background: #18704a; color: white; }
+    .completed::after { content: " ✓"; }
+    [aria-current="step"] { border-color: #112e49; text-decoration: underline; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    @media (max-width: 510px) {
+      #image-container { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 290px; margin: auto; }
+      #letter-tray { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 6px; }
+      .tray-letter { min-height: 44px; }
+      .actions button { padding-inline: 6px; }
+      #level-grid { gap: 5px; }
     }
   </style>
-  <script data-cfasync="false">
-    let words = [];
-    let currentIndex = 0;
-    let currentWord = "";
-    // Instead of a score, we track completed levels.
-    let completedLevels = [];
-
-    const sheetURL =
-      "https://docs.google.com/spreadsheets/d/e/2PACX-1vRCLp3pmkTuB50g3LwZPFZ22lVAl3It7FkiyjatFA8e-lIcaZ_gaec3nsvN6kyj_Rlx6Ztwfvokt7qt/pub?output=csv";
-
-    async function fetchWords() {
-      const response = await fetch(sheetURL);
-      const text = await response.text();
-      words = parseCSV(text);
-      // Initialize completedLevels for each word (assumes exactly 20 words)
-      completedLevels = new Array(words.length).fill(false);
-      createLevelGrid();
-      loadWord(0);
-      updateProgress();
-    }
-
-    function parseCSV(csvText) {
-      let rows = csvText.split("\n").map(row => row.split(","));
-      return rows.map(row => ({
-        word: row[0].trim().toUpperCase(),
-        images: row.slice(1, 5).map(url => url.trim())
-      }));
-    }
-
-    // Simple (but not perfectly random) shuffle function.
-    function shuffle(array) {
-      return array.sort(() => Math.random() - 0.5);
-    }
-
-    // Load a word (level) by its index.
-    function loadWord(index) {
-      currentIndex = index;
-      currentWord = words[index].word;
-      document.getElementById('image-container').innerHTML =
-        words[index].images
-          .map(img => `<img src='${img}' alt='Game Image'>`)
-          .join('');
-      // Clear letter inputs.
-      document.getElementById('letter-inputs').innerHTML =
-        Array.from(currentWord)
-          .map((_, i) => `
-            <div style='display:inline-block; position:relative;'>
-              <input type='text' class='letter-box' maxlength='1' oninput='checkLetters()' onkeydown='setTimeout(checkLetters, 0)'>
-              <img class='feedback' src='' alt='' id='feedback-${i}'>
-            </div>
-          `)
-          .join('');
-      // Generate a new letter tray for the current word.
-      generateLetterTray();
-      document.getElementById('badge-container').style.display = 'none';
-    }
-
-    // Create the level grid (buttons 1 to 20).
-    function createLevelGrid() {
-      const gridContainer = document.getElementById('level-grid');
-      gridContainer.innerHTML = '';
-      for (let i = 0; i < words.length; i++) {
-        const btn = document.createElement('button');
-        btn.innerText = i + 1;
-        btn.className = 'level-button';
-        btn.addEventListener('click', () => {
-          loadWord(i);
-        });
-        gridContainer.appendChild(btn);
-      }
-    }
-
-    // Update the grid button appearance based on completion.
-    function updateLevelGrid() {
-      const gridContainer = document.getElementById('level-grid');
-      for (let i = 0; i < words.length; i++) {
-        const btn = gridContainer.children[i];
-        if (completedLevels[i]) {
-          btn.classList.add('completed');
-        } else {
-          btn.classList.remove('completed');
-        }
-      }
-    }
-
-    // Update the progress display (e.g., "Completed: 5/20").
-    function updateProgress() {
-      const completedCount = completedLevels.filter(Boolean).length;
-      document.getElementById('progress').innerText =
-        `Completed: ${completedCount}/${words.length}`;
-    }
-
-    // Generate the letter tray ensuring a total of 16 letter tiles.
-    function generateLetterTray() {
-      const desiredTotal = 16;
-      // Start with the letters from the current word.
-      let letters = currentWord.split('');
-      // Calculate how many extra letters are needed.
-      const extraNeeded = desiredTotal - letters.length;
-      // Create a pool of extra letters (filtering out letters already in the word).
-      let extraLetters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
-                        .split('')
-                        .filter(l => !letters.includes(l));
-      // If there aren't enough unique extra letters, allow repeats from the full alphabet.
-      if (extraNeeded > extraLetters.length) {
-        extraLetters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-      }
-      for (let i = 0; i < extraNeeded; i++) {
-        letters.push(extraLetters[Math.floor(Math.random() * extraLetters.length)]);
-      }
-      letters = shuffle(letters);
-      // Calculate the number of columns (for 2 equal rows, 16 / 2 = 8 columns).
-      let columns = letters.length / 2;
-      const trayContainer = document.getElementById('letter-tray');
-      trayContainer.style.display = 'grid';
-      trayContainer.style.gridTemplateColumns = `repeat(${columns}, 60px)`;
-      trayContainer.style.justifyContent = 'center';
-      trayContainer.style.gap = '5px';
-      // Create letter tile elements with unique IDs.
-      let tilesHTML = letters.map((letter, index) => {
-        return `<span class='tray-letter' id='tile-${index}' data-tile-id='tile-${index}' onclick='selectLetter(this)'>${letter}</span>`;
-      }).join('');
-      trayContainer.innerHTML = tilesHTML;
-    }
-
-    // Shuffle the current letter tray by reordering the existing DOM elements.
-    function shuffleTray() {
-      const trayContainer = document.getElementById('letter-tray');
-      let tiles = Array.from(trayContainer.children);
-      tiles = shuffle(tiles);
-      tiles.forEach(tile => trayContainer.appendChild(tile));
-    }
-
-    // When a letter tile is clicked, fill the next empty letter box (if available)
-    // and mark the tile as used.
-    function selectLetter(tileElement) {
-      // Ignore if this tile is already used.
-      if (tileElement.classList.contains('used')) return;
-      let inputs = document.querySelectorAll('.letter-box');
-      for (let input of inputs) {
-        if (input.value === '') {
-          // Fill in the letter from the tile.
-          input.value = tileElement.innerText;
-          // Record which tile provided this letter.
-          input.dataset.tileId = tileElement.dataset.tileId;
-          // Mark the tile as used (grey it out).
-          tileElement.classList.add('used');
-          checkLetters(); // re-check letters after selection.
-          break;
-        }
-      }
-    }
-
-    // Check the entered letters against the current word.
-    // Also, if a letter box is empty and has a tile recorded, re-enable that tile.
-    function checkLetters() {
-      let inputs = document.querySelectorAll('.letter-box');
-      
-      // Re-enable any letter tile if its input is now empty.
-      inputs.forEach(input => {
-        if (input.value === '' && input.dataset.tileId) {
-          let tile = document.querySelector(`[data-tile-id="${input.dataset.tileId}"]`);
-          if (tile) {
-            tile.classList.remove('used');
-          }
-          delete input.dataset.tileId;
-        }
-      });
-      
-      // Now, check the letters for correctness.
-      let correct = true;
-      inputs.forEach((input, i) => {
-        let letter = input.value.toUpperCase();
-        let feedbackImg = document.getElementById(`feedback-${i}`);
-        if (feedbackImg) {
-          if (letter === currentWord[i]) {
-            feedbackImg.src = "https://hub.melroseps.vic.edu.au/assets/Spelling/Icons/Correct.png";
-          } else {
-            feedbackImg.src = "https://hub.melroseps.vic.edu.au/assets/Spelling/Icons/Cross.png";
-            correct = false;
-          }
-        }
-      });
-      
-      if (correct && inputs.length > 0) {
-        document.getElementById('badge-container').style.display = 'block';
-        // Mark this level as completed if not already done.
-        if (!completedLevels[currentIndex]) {
-          completedLevels[currentIndex] = true;
-          updateLevelGrid();
-          updateProgress();
-        }
-      }
-    }
-
-    // Reset Guess: Clear all letter boxes and reactivate all letter tiles.
-    function resetGuess() {
-      // Clear all letter boxes and remove associated tile IDs.
-      let inputs = document.querySelectorAll('.letter-box');
-      inputs.forEach(input => {
-        input.value = "";
-        delete input.dataset.tileId;
-      });
-      // Reactivate all letter tiles.
-      let tiles = document.querySelectorAll('.tray-letter');
-      tiles.forEach(tile => {
-        tile.classList.remove('used');
-      });
-      // Clear any feedback images.
-      inputs.forEach((input, i) => {
-        let feedbackImg = document.getElementById(`feedback-${i}`);
-        if (feedbackImg) {
-          feedbackImg.src = "";
-        }
-      });
-    }
-
-    window.onload = fetchWords;
-  </script>
 </head>
 <body>
-  <h1>Spelling – 4Pics1Word</h1>
-  <!-- Main Game Container -->
-  <div class="container">
-    <div id="image-container"></div>
-    <div id="letter-inputs"></div>
-    <!-- Letter Tray using grid layout for two equal rows -->
-    <div id="letter-tray" class="letter-tray"></div>
-    <!-- Buttons for Shuffle and Reset -->
-    <button onclick="shuffleTray()">Shuffle Letters</button>
-    <button onclick="resetGuess()">Reset Guess</button>
-    <!-- Badge (revealed when level is solved) -->
-    <div class="badge-container" id="badge-container">
-      <img id="badge" src="https://hub.melroseps.vic.edu.au/assets/Spelling/Icons/Badges/Badge_ALevelComplete_LARGE.png" alt="Completed">
-    </div>
-  </div>
-  <!-- Progress display and Level Grid at the bottom -->
-  <div class="progress-container" id="progress">Completed: 0/0</div>
-  <div class="level-grid" id="level-grid"></div>
+  <main>
+    <h1>Spelling – 4Pics1Word</h1>
+    <div id="notice" role="status">Loading picture clues…</div>
+    <noscript>Enable JavaScript to play.</noscript>
+    <button id="retry" hidden>Try again</button>
+    <section class="card" tabindex="-1" id="game" aria-labelledby="level" hidden>
+      <div id="image-container"></div>
+      <div class="round">
+        <span id="level"></span>
+        <span id="badge" hidden>★ Level complete!</span>
+      </div>
+      <div id="letter-inputs" role="group" aria-label="Your spelling"></div>
+      <div id="letter-tray" role="group" aria-label="Letter tiles"></div>
+      <div class="actions">
+        <button id="shuffle">Shuffle Letters</button>
+        <button id="reset">Reset Guess</button>
+      </div>
+    </section>
+    <nav id="levels" aria-label="Choose a level" hidden>
+      <p id="progress"></p>
+      <div id="level-grid"></div>
+    </nav>
+    <div class="sr-only" id="announcement" role="status"></div>
+  </main>
+  <script data-cfasync="false">
+    "use strict";
+    const sheetURL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRCLp3pmkTuB50g3LwZPFZ22lVAl3It7FkiyjatFA8e-lIcaZ_gaec3nsvN6kyj_Rlx6Ztwfvokt7qt/pub?output=csv";
+    const byId = id => document.getElementById(id);
+    const tray = byId("letter-tray");
+    const grid = byId("level-grid");
+    const completed = new Set();
+    let words = [];
+    let currentIndex = 0;
+    let boxes = [];
+
+    // Google Sheets quotes fields containing commas, quotes or line breaks.
+    function csvRows(text) {
+      const rows = [];
+      let row = [], field = "", quoted = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (ch === '"') {
+          if (quoted && text[i + 1] === '"') {
+            field += '"';
+            i++;
+          } else {
+            quoted = !quoted;
+          }
+        } else if (!quoted && (ch === "," || ch === "\n" || ch === "\r")) {
+          row.push(field.trim());
+          field = "";
+          if (ch !== ",") {
+            rows.push(row);
+            row = [];
+            if (ch === "\r" && text[i + 1] === "\n") i++;
+          }
+        } else {
+          field += ch;
+        }
+      }
+      if (quoted) throw new Error("Unclosed CSV field");
+      rows.push([...row, field.trim()]);
+      return rows.filter(fields => fields.some(Boolean));
+    }
+
+    function imageURL(value) {
+      if (!value || /[<>\r\n]/.test(value)) return null;
+      try {
+        const url = new URL(value, document.baseURI);
+        if (url.protocol === "https:" || url.protocol === "http:") return url.href;
+        if (location.protocol === "file:" && url.protocol === "file:" && !value.includes(":")) return url.href;
+      } catch {
+        return null;
+      }
+      return null;
+    }
+
+    function parseCSV(text) {
+      const rows = csvRows(text);
+      if (/^(word|answer)$/i.test(rows[0]?.[0]) && /^(image|picture|clue|url)/i.test(rows[0][1])) {
+        rows.shift();
+      }
+      const levels = [];
+      for (const [answer, ...fields] of rows) {
+        const images = fields.slice(0, 4).map(imageURL);
+        if (!/^[\p{L}\p{N}][\p{L}\p{N} ’'.-]*$/u.test(answer) || images.length !== 4 || images.some(url => !url)) continue;
+        levels.push({
+          word: Array.from(answer.normalize().toUpperCase()),
+          images,
+          descriptions: fields.slice(4, 8)
+        });
+      }
+      return { levels, skipped: rows.length - levels.length };
+    }
+
+    async function fetchWords() {
+      const retry = !byId("retry").hidden;
+      byId("retry").hidden = true;
+      byId("notice").textContent = "Loading picture clues…";
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 15000);
+      try {
+        const response = await fetch(sheetURL, { signal: controller.signal, credentials: "omit" });
+        if (!response.ok) throw new Error("Spreadsheet unavailable");
+        const { levels, skipped } = parseCSV(await response.text());
+        if (!levels.length) throw new Error("No usable rows");
+        words = levels;
+        byId("notice").textContent = skipped ? "Some spreadsheet rows were skipped. Check the word and four picture links." : "";
+        byId("game").hidden = byId("levels").hidden = false;
+        words.forEach((_, index) => {
+          const button = document.createElement("button");
+          button.className = "level-button";
+          button.textContent = index + 1;
+          button.onclick = () => loadWord(index, true);
+          grid.append(button);
+        });
+        loadWord(0, retry);
+      } catch (error) {
+        byId("notice").textContent = "Couldn’t load the puzzles. Check your connection and the published word list.";
+        byId("retry").hidden = false;
+        if (retry) byId("retry").focus();
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function shuffle(items) {
+      for (let i = items.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [items[i], items[j]] = [items[j], items[i]];
+      }
+      return items;
+    }
+
+    function loadWord(index, focus) {
+      currentIndex = index;
+      const { word, images, descriptions } = words[index];
+      byId("level").textContent = "Level " + (index + 1) + " · " + word.length + " letters";
+      byId("announcement").textContent = byId("level").textContent;
+      byId("badge").hidden = true;
+      byId("image-container").replaceChildren(...images.map((url, i) => {
+        const frame = document.createElement("div");
+        frame.className = "clue";
+        const image = new Image();
+        image.alt = descriptions[i] || "Picture clue " + (i + 1);
+        image.referrerPolicy = "no-referrer";
+        image.onerror = () => {
+          frame.textContent = descriptions[i] || "Picture " + (i + 1) + " unavailable";
+        };
+        image.src = url;
+        frame.append(image);
+        return frame;
+      }));
+
+      byId("letter-inputs").replaceChildren();
+      boxes = Array.from(word, (_, i) => {
+        const slot = document.createElement("div");
+        const input = document.createElement("input");
+        input.className = "letter-box";
+        input.maxLength = 1;
+        input.autocomplete = "off";
+        input.spellcheck = false;
+        input.setAttribute("aria-label", "Letter " + (i + 1) + " of " + word.length);
+        const mark = document.createElement("span");
+        mark.className = "feedback";
+        mark.setAttribute("aria-hidden", "true");
+        slot.append(mark, input);
+        byId("letter-inputs").append(slot);
+        input.oninput = () => {
+          input.value = input.value.replace(/[^\p{L}\p{N} ’'.-]/gu, "").toUpperCase().slice(0, 1);
+          checkLetters();
+        };
+        return {input, mark};
+      });
+
+      const letters = [...word];
+      const extras = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].filter(letter => !word.includes(letter));
+      while (letters.length < 16) letters.push(extras[Math.floor(Math.random() * extras.length)]);
+      tray.replaceChildren(...shuffle(letters).map(letter => {
+        const tile = document.createElement("button");
+        tile.className = "tray-letter";
+        tile.textContent = letter === " " ? "␣" : letter;
+        tile.dataset.letter = letter;
+        if (letter === " ") tile.setAttribute("aria-label", "Space");
+        tile.onclick = event => {
+          const next = boxes.find(box => !box.input.value);
+          if (!next) return;
+          const keyboard = event.detail === 0;
+          next.input.value = letter;
+          next.tile = tile;
+          checkLetters();
+          if (keyboard) {
+            (tray.querySelector("button:enabled") || byId("reset")).focus({preventScroll: true});
+          }
+        };
+        return tile;
+      }));
+      updateProgress();
+      if (focus) {
+        byId("game").scrollIntoView({ block: "start" });
+        byId("game").focus({preventScroll: true});
+      }
+    }
+
+    function updateProgress() {
+      byId("progress").textContent = "Completed: " + completed.size + "/" + words.length;
+      Array.from(grid.children).forEach((button, i) => {
+        button.classList.toggle("completed", completed.has(i));
+        button.setAttribute("aria-current", i === currentIndex ? "step" : "false");
+        button.setAttribute("aria-label", "Level " + (i + 1) + (completed.has(i) ? ", completed" : ""));
+      });
+    }
+
+    function checkLetters() {
+      const { word } = words[currentIndex];
+      const counts = new Map();
+      let correct = 0;
+      const feedback = [];
+      const used = new Set();
+      boxes.forEach((box, i) => {
+        const {input, mark} = box;
+        if (box.tile && box.tile.dataset.letter === input.value) used.add(box.tile);
+        else box.tile = null;
+        const letter = input.value;
+        input.toggleAttribute("data-space", letter === " ");
+        const match = letter === word[i];
+        if (match) correct++;
+        mark.textContent = !letter ? "" : match ? "✓" : "✕";
+        mark.className = "feedback " + (match ? "right" : "wrong");
+        input.setAttribute("aria-invalid", String(Boolean(letter && !match)));
+        if (letter) {
+          if (!box.tile) counts.set(letter, (counts.get(letter) || 0) + 1);
+          feedback.push((i + 1) + " " + letter + (match ? " correct" : " incorrect"));
+        }
+      });
+      // Reconcile repeated letters after typing, deletion, tile clicks or shuffle.
+      for (const tile of tray.children) {
+        if (used.has(tile)) {
+          tile.disabled = true;
+          continue;
+        }
+        const remaining = counts.get(tile.dataset.letter) || 0;
+        tile.disabled = remaining > 0;
+        if (remaining) counts.set(tile.dataset.letter, remaining - 1);
+      }
+      const solved = correct === word.length;
+      byId("badge").hidden = !solved;
+      if (solved && !completed.has(currentIndex)) {
+        completed.add(currentIndex);
+        updateProgress();
+      }
+      byId("announcement").textContent = solved ? "Level complete. " + byId("progress").textContent : feedback.join(", ");
+    }
+
+    byId("shuffle").onclick = () => tray.replaceChildren(...shuffle([...tray.children]));
+    byId("reset").onclick = () => {
+      boxes.forEach(({input}) => { input.value = ""; });
+      checkLetters();
+      byId("announcement").textContent = "Guess cleared.";
+    };
+    byId("retry").onclick = fetchWords;
+    fetchWords();
+  </script>
 </body>
 </html>
